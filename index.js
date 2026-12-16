@@ -14,7 +14,6 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Crash protection so Render stays alive
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err.message);
 });
@@ -22,7 +21,6 @@ process.on('unhandledRejection', (reason) => {
   console.error('Unhandled Rejection:', reason);
 });
 
-// Ensure uploads directory exists
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -34,7 +32,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
-// MongoDB Schemas
 const AccountSchema = new mongoose.Schema({
   uid: { type: String, unique: true, required: true },
   name: { type: String, default: 'Facebook User' },
@@ -45,7 +42,7 @@ const AccountSchema = new mongoose.Schema({
 
 const TaskSchema = new mongoose.Schema({
   taskId: { type: String, unique: true, required: true },
-  type: { type: String, required: true }, // 'message', 'group_name', 'group_dp'
+  type: { type: String, required: true },
   threadId: { type: String, required: true },
   accountUids: { type: [String], required: true },
   messages: { type: [String], default: [] },
@@ -63,15 +60,13 @@ const TaskSchema = new mongoose.Schema({
 const Account = mongoose.model('Account', AccountSchema);
 const Task = mongoose.model('Task', TaskSchema);
 
-// Active in-memory FCA API clients & Task Timers
-const activeClients = new Map(); // uid -> api object
-const runningLoops = new Map();  // taskId -> interval/timeout ref
+const activeClients = new Map();
+const runningLoops = new Map();
 let mongoConnected = false;
 
-// Connect MongoDB if MONGO_URI is set
 async function initMongo() {
   if (!MONGO_URI) {
-    console.warn('MONGO_URI not set! Running in memory-only mode until MONGO_URI is configured.');
+    console.warn('MONGO_URI not set! Running in memory-only mode.');
     return;
   }
   try {
@@ -84,7 +79,6 @@ async function initMongo() {
   }
 }
 
-// Convert raw cookie string to FCA appState array
 function parseCookiesToAppState(cookieStr) {
   const trimmed = cookieStr.trim();
   if (trimmed.startsWith('[')) {
@@ -108,7 +102,6 @@ function parseCookiesToAppState(cookieStr) {
   }).filter(Boolean);
 }
 
-// Login FCA Client via AppState
 function connectFcaClient(appState) {
   return new Promise((resolve, reject) => {
     login({ appState }, { logLevel: 'silent', forceLogin: true, listenEvents: false }, (err, api) => {
@@ -122,7 +115,6 @@ function connectFcaClient(appState) {
   });
 }
 
-// Restore saved accounts & active tasks after Render restart
 async function restoreSessionsAndTasks() {
   if (!mongoConnected) return;
   const accounts = await Account.find({});
@@ -143,59 +135,118 @@ async function restoreSessionsAndTasks() {
   }
 }
 
-// Direct FB Token & Cookie Generator Helper
-async function generateFbToken(email, password, twoFactorCode = '') {
-  const deviceId = crypto.randomUUID();
-  const familyDeviceId = crypto.randomUUID();
-  const adid = crypto.randomUUID();
-  const accessTokenApp = '350685531728|62f8ce9f74b12f84c123cc23437a4a32';
-
-  const params = new URLSearchParams({
-    adid,
-    format: 'json',
-    device_id: deviceId,
-    email: email.trim(),
-    password,
-    cpl: 'true',
-    family_device_id: familyDeviceId,
-    credentials_type: 'password',
-    generate_session_cookies: '1',
-    error_detail_type: 'button_with_disabled',
-    source: 'device_based_login',
-    machine_id: crypto.randomBytes(12).toString('base64').slice(0, 24),
-    meta_inf_fbmeta: '',
-    advertiser_id: adid,
-    currently_logged_in_userid: '0',
-    locale: 'en_US',
-    client_country_code: 'US',
-    method: 'auth.login',
-    fb_api_req_friendly_name: 'authenticate',
-    fb_api_caller_class: 'com.facebook.account.login.protocol.Fb4aAuthHandler',
-    api_key: '882a8490361da98702bf97a021ddc14d',
-    access_token: accessTokenApp
-  });
-
-  if (twoFactorCode && twoFactorCode.trim() !== '') {
-    params.set('credentials_type', 'two_factor');
-    params.set('twofactor_code', twoFactorCode.trim());
+// Multi-Endpoint FB Token & Cookie Generator with Timeout & MD5 Signature
+async function generateFbToken(rawEmail, password, twoFactorCode = '') {
+  let cleanId = rawEmail.trim().replace(/^\+/, '');
+  // Auto-add 91 if 10-digit Indian mobile number is entered
+  if (/^\d{10}$/.test(cleanId)) {
+    cleanId = '91' + cleanId;
   }
 
-  const response = await fetch('https://b-graph.facebook.com/auth/login', {
-    method: 'POST',
-    headers: {
-      'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 13; SM-S918B Build/TP1A.220624.014) [FBAN/FB4A;FBAV/430.0.0.23.113;FBPN/com.facebook.katana;FBLC/en_US;FBBV/512345678;FBCR/Jio;FBMF/samsung;FBBD/samsung;FBDV/SM-S918B;FBSV/13;FBCA/arm64-v8a:null;FBDM/{density=3.0,width=1080,height=2400};FB_FW/1;]',
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'X-FB-HTTP-Engine': 'Liger',
-      'X-FB-Client-IP': 'True',
-      'X-FB-Server-Cluster': 'True'
+  const endpoints = [
+    {
+      url: 'https://b-graph.facebook.com/auth/login',
+      apiKey: '882a8490361da98702bf97a021ddc14d',
+      secret: '62f8ce9f74b12f84c123cc23437a4a32',
+      token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
     },
-    body: params.toString()
-  });
+    {
+      url: 'https://b-api.facebook.com/method/auth.login',
+      apiKey: '3e7c78e35a76a9299309885393b02d97',
+      secret: 'c1e620fa708a1d5696fb991c1bde5662',
+      token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
+    }
+  ];
 
-  return response.json();
+  let lastResult = { error: { message: 'Facebook login server se response nahi mila.' } };
+
+  for (const ep of endpoints) {
+    const deviceId = crypto.randomUUID();
+    const familyDeviceId = crypto.randomUUID();
+    const adid = crypto.randomUUID();
+
+    const payloadObj = {
+      adid,
+      format: 'json',
+      device_id: deviceId,
+      email: cleanId,
+      password,
+      cpl: 'true',
+      family_device_id: familyDeviceId,
+      credentials_type: 'password',
+      generate_session_cookies: '1',
+      error_detail_type: 'button_with_disabled',
+      source: 'device_based_login',
+      machine_id: crypto.randomBytes(12).toString('base64').slice(0, 24),
+      meta_inf_fbmeta: '',
+      advertiser_id: adid,
+      currently_logged_in_userid: '0',
+      locale: 'en_IN',
+      client_country_code: 'IN',
+      method: 'auth.login',
+      fb_api_req_friendly_name: 'authenticate',
+      fb_api_caller_class: 'com.facebook.account.login.protocol.Fb4aAuthHandler',
+      api_key: ep.apiKey
+    };
+
+    if (twoFactorCode && twoFactorCode.trim() !== '') {
+      payloadObj.credentials_type = 'two_factor';
+      payloadObj.twofactor_code = twoFactorCode.trim();
+    }
+
+    // Generate MD5 sig required by b-api/b-graph
+    const sortedKeys = Object.keys(payloadObj).sort();
+    const sigBase = sortedKeys.map((k) => `${k}=${payloadObj[k]}`).join('') + ep.secret;
+    payloadObj.sig = crypto.createHash('md5').update(sigBase).digest('hex');
+
+    const params = new URLSearchParams(payloadObj);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 14000);
+
+    try {
+      const response = await fetch(ep.url, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 13; 2201116PI Build/TKQ1.221114.001) [FBAN/FB4A;FBAV/445.0.0.34.118;FBPN/com.facebook.katana;FBLC/en_IN;FBBV/552345678;FBCR/Jio 4G;FBMF/Xiaomi;FBBD/Redmi;FBDV/2201116PI;FBSV/13;FBCA/arm64-v8a:null;FBDM/{density=2.75,width=1080,height=2400};FB_FW/1;]',
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Authorization': `OAuth ${ep.token}`,
+          'X-FB-HTTP-Engine': 'Liger',
+          'X-FB-Client-IP': 'True',
+          'X-FB-Server-Cluster': 'True'
+        },
+        body: params.toString()
+      });
+
+      const rawText = await response.text();
+      clearTimeout(timeout);
+
+      const parsed = JSON.parse(rawText);
+      if (parsed.access_token) {
+        return parsed;
+      }
+      lastResult = parsed;
+
+      // If 2FA or wrong password, return immediately without trying 2nd endpoint
+      const errMsg = JSON.stringify(parsed).toLowerCase();
+      if (errMsg.includes('two-factor') || errMsg.includes('1348162') || errMsg.includes('password')) {
+        return parsed;
+      }
+    } catch (err) {
+      clearTimeout(timeout);
+      lastResult = {
+        error: {
+          message: err.name === 'AbortError'
+            ? 'Facebook server timeout (14s) — dobara try karein ya Cookie se login karein.'
+            : `Connection error: ${err.message}`
+        }
+      };
+    }
+  }
+
+  return lastResult;
 }
 
-// Background Task Execution Loop
 function startTaskLoop(taskDoc) {
   if (runningLoops.has(taskDoc.taskId)) {
     clearInterval(runningLoops.get(taskDoc.taskId));
@@ -232,7 +283,6 @@ function startTaskLoop(taskDoc) {
 
         let msgPayload = { body: rawText };
 
-        // Handle @Mention
         if (freshTask.mentionTargetId) {
           msgPayload = {
             body: `@User ${rawText}`,
@@ -316,7 +366,6 @@ app.get('/api/status', async (req, res) => {
   });
 });
 
-// Fetch All Messenger Groups from Online Accounts
 app.get('/api/threads', async (req, res) => {
   try {
     if (activeClients.size === 0) {
@@ -360,7 +409,7 @@ app.get('/api/threads', async (req, res) => {
   }
 });
 
-// 1. Token + Cookie Generator (Also optionally saves directly to Panel)
+// 1. Token + Cookie Generator
 app.post('/api/get-token', async (req, res) => {
   try {
     const { email, password, twoFactorCode, saveToPanel } = req.body;
@@ -422,8 +471,8 @@ app.post('/api/get-token', async (req, res) => {
     }
 
     const errorData = fbResponse.error || {};
-    const errorSubcode = errorData.error_subcode || 0;
-    const errorMsg = errorData.error_user_msg || errorData.message || 'Login failed. Details check karein.';
+    const errorSubcode = errorData.error_subcode || fbResponse.error_code || 0;
+    const errorMsg = errorData.error_user_msg || errorData.message || fbResponse.error_msg || 'Login failed. Details check karein.';
 
     if (errorSubcode === 1348162 || errorMsg.toLowerCase().includes('two-factor') || errorMsg.toLowerCase().includes('approvals')) {
       return res.json({
@@ -468,7 +517,6 @@ app.post('/api/accounts/add-cookie', async (req, res) => {
   }
 });
 
-// Delete Account
 app.delete('/api/accounts/:uid', async (req, res) => {
   const { uid } = req.params;
   activeClients.delete(uid);
@@ -476,7 +524,6 @@ app.delete('/api/accounts/:uid', async (req, res) => {
   res.json({ success: true });
 });
 
-// 3. Start Message / Group Name Task
 app.post('/api/tasks/start', async (req, res) => {
   try {
     const { type, threadId, accountUids, messagesText, namesText, mentionAll, mentionTargetId, delaySec } = req.body;
@@ -511,7 +558,6 @@ app.post('/api/tasks/start', async (req, res) => {
   }
 });
 
-// 4. Start Multi-Photo Group DP Task
 app.post('/api/tasks/start-dp', upload.array('dpPhotos', 15), async (req, res) => {
   try {
     const { threadId, accountUids, delaySec } = req.body;
@@ -544,7 +590,6 @@ app.post('/api/tasks/start-dp', upload.array('dpPhotos', 15), async (req, res) =
   }
 });
 
-// Stop / Delete Task
 app.post('/api/tasks/stop/:taskId', async (req, res) => {
   const { taskId } = req.params;
   if (runningLoops.has(taskId)) {
