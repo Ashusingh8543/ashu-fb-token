@@ -65,7 +65,7 @@
       outline: none;
     }
     textarea { resize: vertical; min-height: 85px; font-family: inherit; }
-    input:focus, textarea:focus { border-color: #38bdf8; }
+    input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e2e8f0; margin: 8px 0; cursor: pointer; }
     .check-row input { width: 16px; height: 16px; accent-color: #1877f2; }
     .btn {
@@ -84,6 +84,13 @@
     .btn.green { background: #16a34a; }
     .btn.red { background: #dc2626; padding: 6px 10px; font-size: 12px; width: auto; }
     .btn.gray { background: #334155; margin-top: 8px; }
+    .btn.fetch-btn {
+      background: #0284c7;
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      margin-top: 0;
+    }
     .acc-list { display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
     .acc-item {
       display: flex;
@@ -202,6 +209,11 @@
           <div id="senderAccSelect" class="acc-list"></div>
         </div>
         <div class="group">
+          <label>1-Click Fetch All Groups</label>
+          <button type="button" class="btn fetch-btn" onclick="loadAllGroups(this)">Load All Groups (1-Click)</button>
+          <select class="group-dropdown" onchange="selectGroupThread(this, 'msgThreadId')" style="margin-bottom:8px;">
+            <option value="">-- Pehle 'Load All Groups' par click karein --</option>
+          </select>
           <label>Target IB User ID ya Group Thread ID</label>
           <input type="text" id="msgThreadId" placeholder="e.g. 748392019283746" />
         </div>
@@ -235,6 +247,11 @@
           <div id="nameAccSelect" class="acc-list"></div>
         </div>
         <div class="group">
+          <label>1-Click Fetch All Groups</label>
+          <button type="button" class="btn fetch-btn" onclick="loadAllGroups(this)">Load All Groups (1-Click)</button>
+          <select class="group-dropdown" onchange="selectGroupThread(this, 'nameThreadId')" style="margin-bottom:8px;">
+            <option value="">-- Pehle 'Load All Groups' par click karein --</option>
+          </select>
           <label>Group Thread ID</label>
           <input type="text" id="nameThreadId" placeholder="Enter Group Thread ID" />
         </div>
@@ -257,6 +274,11 @@
           <div id="dpAccSelect" class="acc-list"></div>
         </div>
         <div class="group">
+          <label>1-Click Fetch All Groups</label>
+          <button type="button" class="btn fetch-btn" onclick="loadAllGroups(this)">Load All Groups (1-Click)</button>
+          <select class="group-dropdown" onchange="selectGroupThread(this, 'dpThreadId')" style="margin-bottom:8px;">
+            <option value="">-- Pehle 'Load All Groups' par click karein --</option>
+          </select>
           <label>Group Thread ID</label>
           <input type="text" id="dpThreadId" placeholder="Enter Group Thread ID" />
         </div>
@@ -299,6 +321,42 @@
       const orig = btn.textContent;
       btn.textContent = 'Copied!';
       setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    async function loadAllGroups(btn) {
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Loading Groups...';
+
+      try {
+        const res = await fetch('/api/threads');
+        const data = await res.json();
+        const dropdowns = document.querySelectorAll('.group-dropdown');
+
+        if (!data.success) {
+          alert(data.message);
+          return;
+        }
+
+        const optionsHtml = data.groups.length
+          ? `<option value="">-- Select Group (${data.groups.length} Found) --</option>` +
+            data.groups.map(g => `<option value="${g.threadID}">${g.name} (${g.threadID})</option>`).join('')
+          : `<option value="">-- Koi Group Nahi Mila --</option>`;
+
+        dropdowns.forEach(dd => dd.innerHTML = optionsHtml);
+        alert(data.message);
+      } catch (err) {
+        alert('Groups load karne mein error aaya.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    function selectGroupThread(selectEl, targetInputId) {
+      if (selectEl.value) {
+        document.getElementById(targetInputId).value = selectEl.value;
+      }
     }
 
     function renderAccountCheckboxes(containerId, prefix) {
