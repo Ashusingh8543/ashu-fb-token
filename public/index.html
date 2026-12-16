@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASHU SINGH — FB Multi-Session Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #090d16; color: #f1f5f9; padding-bottom: 70px; }
+    .topbar {
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-size: 16px; font-weight: 800; color: #38bdf8; letter-spacing: 0.4px; }
+    .badge { font-size: 11px; padding: 4px 8px; border-radius: 99px; background: #1e293b; color: #4ade80; border: 1px solid #334155; }
+    .badge.warn { color: #fbbf24; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      position: sticky;
+      top: 51px;
+      z-index: 19;
+    }
+    .tab-btn {
+      padding: 12px 4px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: rgba(56, 189, 248, 0.06); }
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: #131c2e;
+      border: 1px solid #23304a;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 15px; color: #ffffff; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #0b1120;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+    textarea { resize: vertical; min-height: 85px; font-family: inherit; }
+    input:focus, textarea:focus { border-color: #38bdf8; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e2e8f0; margin: 8px 0; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; accent-color: #1877f2; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 9px;
+      background: #1877f2;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn:disabled { background: #475569; }
+    .btn.green { background: #16a34a; }
+    .btn.red { background: #dc2626; padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn.gray { background: #334155; margin-top: 8px; }
+    .acc-list { display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
+    .acc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b1120;
+      border: 1px solid #26334d;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .acc-meta small { display: block; color: #94a3b8; font-size: 11px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: 5px; }
+    .status-dot.off { background: #f87171; }
+    .task-item {
+      background: #0b1120;
+      border: 1px solid #26334d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .task-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .task-type { font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; }
+    .task-info { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+    .task-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .msg-box { padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 10px; display: none; }
+    .msg-box.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #86efac; }
+    .msg-box.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
+    .mono-out { font-family: monospace; font-size: 11px; color: #38bdf8; min-height: 75px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">ASHU FB PANEL</div>
+    <div class="badge" id="serverBadge">Loading...</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabToken', this)">Token/Login</button>
+    <button class="tab-btn" onclick="switchTab('tabIds', this)">IDs (<span id="idCount">0</span>)</button>
+    <button class="tab-btn" onclick="switchTab('tabSender', this)">IB/Group</button>
+    <button class="tab-btn" onclick="switchTab('tabGroup', this)">Name/DP</button>
+  </div>
+
+  <div class="container">
+
+    <!-- TAB 1: TOKEN GENERATOR & DIRECT ID LOGIN -->
+    <div id="tabToken" class="section active">
+      <div class="card">
+        <h2>Direct FB Token & Session Login</h2>
+        <form id="tokenForm">
+          <div class="group">
+            <label>Facebook ID / Phone / Email</label>
+            <input type="text" id="fbEmail" placeholder="Enter ID, Number or Email" required />
+          </div>
+          <div class="group">
+            <label>Facebook Password</label>
+            <input type="password" id="fbPass" placeholder="Enter Password" required />
+          </div>
+          <div class="group" id="twoFaBox" style="display:none;">
+            <label>2FA 6-Digit OTP</label>
+            <input type="text" id="fb2fa" placeholder="Enter 6-digit OTP" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="saveToPanel" checked />
+            <span>Is ID ko Multi-Session Panel mein bhi save karein</span>
+          </label>
+          <button type="submit" class="btn" id="genBtn">Generate Token & Connect</button>
+        </form>
+        <div id="tokenAlert" class="msg-box"></div>
+
+        <div id="tokenResult" style="display:none; margin-top:12px;">
+          <label>Access Token:</label>
+          <textarea id="outToken" class="mono-out" readonly></textarea>
+          <button class="btn gray" onclick="copyField('outToken', this)">Copy Access Token</button>
+          <label style="margin-top:10px;">Session Cookies:</label>
+          <textarea id="outCookies" class="mono-out" readonly></textarea>
+          <button class="btn gray" onclick="copyField('outCookies', this)">Copy Cookies</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MULTI-ID MANAGER & LIVE TASKS -->
+    <div id="tabIds" class="section">
+      <div class="card">
+        <h2>Add ID via Cookies / AppState</h2>
+        <div class="group">
+          <textarea id="cookieInput" placeholder="Paste c_user=...; xs=...; cookies or JSON appstate"></textarea>
+        </div>
+        <button class="btn green" onclick="addCookieAccount()">Add Account to Panel</button>
+        <div id="cookieAlert" class="msg-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Connected Facebook IDs</h2>
+        <div id="accountsContainer" class="acc-list">
+          <p style="font-size:12px; color:#94a3b8;">Koi ID connected nahi hai.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Running & Saved Tasks</h2>
+        <div id="tasksContainer">
+          <p style="font-size:12px; color:#94a3b8;">Abhi koi task nahi chal rahi hai.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: IB & GROUP NON-STOP SENDER + MENTION -->
+    <div id="tabSender" class="section">
+      <div class="card">
+        <h2>IB / Group Non-Stop Sender</h2>
+        <div class="group">
+          <label>Select IDs (Ek ya Zyada Chunein)</label>
+          <div id="senderAccSelect" class="acc-list"></div>
+        </div>
+        <div class="group">
+          <label>Target IB User ID ya Group Thread ID</label>
+          <input type="text" id="msgThreadId" placeholder="e.g. 748392019283746" />
+        </div>
+        <div class="group">
+          <label>Messages List (Har line mein naya message)</label>
+          <textarea id="msgLines" placeholder="Hello&#10;Kya haal hai&#10;ASHU ON FIRE"></textarea>
+        </div>
+        <div class="group">
+          <label>Specific User ID to @Mention (Optional)</label>
+          <input type="text" id="mentionUid" placeholder="Single user UID tag karne ke liye (khali chhod sakte hain)" />
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="mentionAllCheck" />
+          <span>Group Members ko Auto @Mention karein</span>
+        </label>
+        <div class="group">
+          <label>Delay (Seconds per message)</label>
+          <input type="number" id="msgDelay" value="5" min="2" />
+        </div>
+        <button class="btn" onclick="startMessageTask()">Start Non-Stop Messaging</button>
+        <div id="senderAlert" class="msg-box"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: GROUP NAME & MULTI-DP NON-STOP CHANGER -->
+    <div id="tabGroup" class="section">
+      <div class="card">
+        <h2>Group Name Non-Stop Changer</h2>
+        <div class="group">
+          <label>Select IDs</label>
+          <div id="nameAccSelect" class="acc-list"></div>
+        </div>
+        <div class="group">
+          <label>Group Thread ID</label>
+          <input type="text" id="nameThreadId" placeholder="Enter Group Thread ID" />
+        </div>
+        <div class="group">
+          <label>Group Names List (Har line mein ek naam)</label>
+          <textarea id="groupNamesList" placeholder="ASHU KING&#10;RULE BREAKER&#10;ASHU SINGH"></textarea>
+        </div>
+        <div class="group">
+          <label>Delay (Seconds)</label>
+          <input type="number" id="nameDelay" value="5" min="2" />
+        </div>
+        <button class="btn" onclick="startNameTask()">Start Non-Stop Name Change</button>
+        <div id="nameAlert" class="msg-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Group Multi-DP Non-Stop Changer</h2>
+        <div class="group">
+          <label>Select IDs</label>
+          <div id="dpAccSelect" class="acc-list"></div>
+        </div>
+        <div class="group">
+          <label>Group Thread ID</label>
+          <input type="text" id="dpThreadId" placeholder="Enter Group Thread ID" />
+        </div>
+        <div class="group">
+          <label>Select Multiple Photos (Loop mein change hongi)</label>
+          <input type="file" id="dpFiles" accept="image/*" multiple style="color:#cbd5e1; font-size:13px;" />
+        </div>
+        <div class="group">
+          <label>Delay (Seconds)</label>
+          <input type="number" id="dpDelay" value="6" min="3" />
+        </div>
+        <button class="btn green" onclick="startDpTask()">Start Non-Stop DP Change</button>
+        <div id="dpAlert" class="msg-box"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let cachedAccounts = [];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      refreshStatus();
+    }
+
+    function showBox(id, text, isOk) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg-box ' + (isOk ? 'ok' : 'err');
+    }
+
+    function copyField(id, btn) {
+      const el = document.getElementById(id);
+      el.select();
+      navigator.clipboard.writeText(el.value);
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    function renderAccountCheckboxes(containerId, prefix) {
+      const box = document.getElementById(containerId);
+      if (!cachedAccounts.length) {
+        box.innerHTML = '<p style="font-size:12px; color:#94a3b8;">Pehle Token/Login ya IDs tab se account add karein.</p>';
+        return;
+      }
+      box.innerHTML = cachedAccounts.map(acc => `
+        <label class="acc-item" style="cursor:pointer;">
+          <span>
+            <span class="status-dot ${acc.status === 'online' ? '' : 'off'}"></span>
+            <strong>${acc.name}</strong> <small style="display:inline; color:#94a3b8;">(${acc.uid})</small>
+          </span>
+          <input type="checkbox" name="${prefix}_uid" value="${acc.uid}" checked style="width:16px; height:16px;" />
+        </label>
+      `).join('');
+    }
+
+    function getCheckedUids(prefix) {
+      return Array.from(document.querySelectorAll(`input[name="${prefix}_uid"]:checked`)).map(el => el.value);
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        cachedAccounts = data.accounts || [];
+
+        const badge = document.getElementById('serverBadge');
+        badge.textContent = data.mongoConnected ? `DB Live • ${data.onlineCount} Online` : `No DB • ${data.onlineCount} Online`;
+        badge.className = data.mongoConnected ? 'badge' : 'badge warn';
+        document.getElementById('idCount').textContent = cachedAccounts.length;
+
+        const accBox = document.getElementById('accountsContainer');
+        if (!cachedAccounts.length) {
+          accBox.innerHTML = '<p style="font-size:12px; color:#94a3b8;">Koi ID connected nahi hai.</p>';
+        } else {
+          accBox.innerHTML = cachedAccounts.map(acc => `
+            <div class="acc-item">
+              <div class="acc-meta">
+                <span class="status-dot ${acc.status === 'online' ? '' : 'off'}"></span>
+                <strong>${acc.name}</strong>
+                <small>UID: ${acc.uid} • ${acc.status}</small>
+              </div>
+              <button class="btn red" onclick="removeAccount('${acc.uid}')">Remove</button>
+            </div>
+          `).join('');
+        }
+
+        renderAccountCheckboxes('senderAccSelect', 'snd');
+        renderAccountCheckboxes('nameAccSelect', 'nam');
+        renderAccountCheckboxes('dpAccSelect', 'dp');
+
+        const taskBox = document.getElementById('tasksContainer');
+        const tasks = data.tasks || [];
+        if (!tasks.length) {
+          taskBox.innerHTML = '<p style="font-size:12px; color:#94a3b8;">Abhi koi task nahi chal rahi hai.</p>';
+        } else {
+          taskBox.innerHTML = tasks.map(t => `
+            <div class="task-item">
+              <div class="task-top">
+                <span class="task-type">${t.type} • ${t.active ? 'RUNNING' : 'STOPPED'}</span>
+                <span style="font-size:11px; color:#94a3b8;">Count: ${t.sentCount}</span>
+              </div>
+              <div class="task-info">
+                Target ID: <strong>${t.threadId}</strong><br/>
+                IDs Used: ${t.accountUids.length} • Delay: ${t.delaySec}s<br/>
+                Status: ${t.lastStatus}
+              </div>
+              <div class="task-actions">
+                ${t.active ? `<button class="btn red" onclick="stopTask('${t.taskId}')">Stop</button>` : ''}
+                <button class="btn gray" style="margin-top:0; padding:6px 10px; font-size:12px; width:auto;" onclick="deleteTask('${t.taskId}')">Delete</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('tokenForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('genBtn');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+      document.getElementById('tokenAlert').style.display = 'none';
+
+      try {
+        const res = await fetch('/api/get-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('fbEmail').value,
+            password: document.getElementById('fbPass').value,
+            twoFactorCode: document.getElementById('fb2fa').value,
+            saveToPanel: document.getElementById('saveToPanel').checked
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('outToken').value = data.access_token;
+          document.getElementById('outCookies').value = data.cookies;
+          document.getElementById('tokenResult').style.display = 'block';
+          showBox('tokenAlert', data.panelWarning || 'Token & Session ready!', !data.panelWarning);
+          refreshStatus();
+        } else {
+          if (data.requires2FA) document.getElementById('twoFaBox').style.display = 'block';
+          showBox('tokenAlert', data.message, false);
+        }
+      } catch (err) {
+        showBox('tokenAlert', 'Network error', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Token & Connect';
+      }
+    });
+
+    async function addCookieAccount() {
+      const cookieData = document.getElementById('cookieInput').value;
+      const res = await fetch('/api/accounts/add-cookie', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cookieData })
+      });
+      const data = await res.json();
+      showBox('cookieAlert', data.message, data.success);
+      if (data.success) {
+        document.getElementById('cookieInput').value = '';
+        refreshStatus();
+      }
+    }
+
+    async function removeAccount(uid) {
+      await fetch('/api/accounts/' + uid, { method: 'DELETE' });
+      refreshStatus();
+    }
+
+    async function startMessageTask() {
+      const res = await fetch('/api/tasks/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'message',
+          threadId: document.getElementById('msgThreadId').value,
+          accountUids: getCheckedUids('snd'),
+          messagesText: document.getElementById('msgLines').value,
+          mentionTargetId: document.getElementById('mentionUid').value,
+          mentionAll: document.getElementById('mentionAllCheck').checked,
+          delaySec: document.getElementById('msgDelay').value
+        })
+      });
+      const data = await res.json();
+      showBox('senderAlert', data.success ? 'Non-Stop Messaging Shuru Ho Gayi!' : data.message, data.success);
+      if (data.success) refreshStatus();
+    }
+
+    async function startNameTask() {
+      const res = await fetch('/api/tasks/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'group_name',
+          threadId: document.getElementById('nameThreadId').value,
+          accountUids: getCheckedUids('nam'),
+          namesText: document.getElementById('groupNamesList').value,
+          delaySec: document.getElementById('nameDelay').value
+        })
+      });
+      const data = await res.json();
+      showBox('nameAlert', data.success ? 'Non-Stop Group Name Changer Shuru!' : data.message, data.success);
+      if (data.success) refreshStatus();
+    }
+
+    async function startDpTask() {
+      const files = document.getElementById('dpFiles').files;
+      const uids = getCheckedUids('dp');
+      const threadId = document.getElementById('dpThreadId').value;
+      const delaySec = document.getElementById('dpDelay').value;
+
+      if (!files.length || !uids.length || !threadId) {
+        return showBox('dpAlert', 'Group ID, Account aur Photos select karein.', false);
+      }
+
+      const fd = new FormData();
+      fd.append('threadId', threadId);
+      fd.append('accountUids', JSON.stringify(uids));
+      fd.append('delaySec', delaySec);
+      for (let i = 0; i < files.length; i++) {
+        fd.append('dpPhotos', files[i]);
+      }
+
+      const res = await fetch('/api/tasks/start-dp', { method: 'POST', body: fd });
+      const data = await res.json();
+      showBox('dpAlert', data.success ? 'Non-Stop Group DP Changer Shuru!' : data.message, data.success);
+      if (data.success) refreshStatus();
+    }
+
+    async function stopTask(taskId) {
+      await fetch('/api/tasks/stop/' + taskId, { method: 'POST' });
+      refreshStatus();
+    }
+
+    async function deleteTask(taskId) {
+      await fetch('/api/tasks/' + taskId, { method: 'DELETE' });
+      refreshStatus();
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 6000);
+  </script>
+</body>
+</html>
