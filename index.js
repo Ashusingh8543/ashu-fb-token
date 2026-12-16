@@ -316,6 +316,50 @@ app.get('/api/status', async (req, res) => {
   });
 });
 
+// Fetch All Messenger Groups from Online Accounts
+app.get('/api/threads', async (req, res) => {
+  try {
+    if (activeClients.size === 0) {
+      return res.json({ success: false, message: 'Koi account online nahi hai. Pehle ID add karein.' });
+    }
+
+    const groupMap = new Map();
+
+    for (const [uid, api] of activeClients.entries()) {
+      try {
+        const list = await new Promise((resolve, reject) => {
+          api.getThreadList(50, null, ['INBOX'], (err, threads) => {
+            if (err) return reject(err);
+            resolve(threads || []);
+          });
+        });
+
+        for (const t of list) {
+          if (t.isGroup && t.threadID && !groupMap.has(t.threadID)) {
+            groupMap.set(t.threadID, {
+              threadID: t.threadID,
+              name: t.name || t.threadName || `Group (${t.threadID})`,
+              participantCount: Array.isArray(t.participantIDs) ? t.participantIDs.length : 0,
+              fetchedBy: uid
+            });
+          }
+        }
+      } catch (e) {
+        console.error(`Thread fetch failed for UID ${uid}:`, e.message || e);
+      }
+    }
+
+    const groups = Array.from(groupMap.values());
+    res.json({
+      success: true,
+      groups,
+      message: groups.length ? `${groups.length} groups load ho gaye!` : 'Koi group chat nahi mila.'
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Groups fetch error: ' + err.message });
+  }
+});
+
 // 1. Token + Cookie Generator (Also optionally saves directly to Panel)
 app.post('/api/get-token', async (req, res) => {
   try {
