@@ -242,7 +242,9 @@ async function generateFbToken(rawEmail, password, twoFactorCode = '') {
         method: 'POST',
         signal: controller.signal,
         headers: {
-          'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 13; 2201116PI Build/TKQ1.221114.001) [FBAN/FB4A;FBAV/445.0.0.34.118;FBPN/com.facebook.katana;FBLC/en_IN;FBBV/552345678;FBCR/Jio 4G;FBMF/Xiaomi;FBBD/Redmi;FBDV/2201116PI;FBSV/13;FBCA/arm64-v8a:null;FBDM/{density=2.75,width=1080,height=2400};FB_FW/1;]',
+'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 13; SM-G998B Build/TP1A.220624.014) [FBAN/FB4A;FBAV/440.0.0.31.105;FBPN/com.facebook.katana;FBLC/en_IN;FBBV/536932219;FBCR/Jio 4G;FBMF/samsung;FBBD/samsung;FBDV/SM-G998B;FBSV/13;FBCA/arm64-v8a:null;FBDM/{density=2.625,width=1080,height=2400};FB_FW/1;]',
+'Accept-Language': 'en-IN,en-US;q=0.9',
+
           'Content-Type': 'application/x-www-form-urlencoded',
           'Authorization': `OAuth ${ep.token}`,
           'X-FB-HTTP-Engine': 'Liger',
