@@ -490,10 +490,14 @@ app.get('/api/threads', async (req, res) => {
         });
 
         for (const t of list) {
-          if (t.isGroup && t.threadID && !groupMap.has(t.threadID)) {
-            groupMap.set(t.threadID, {
-              threadID: t.threadID,
-              name: t.name || t.threadName || `Group (${t.threadID})`,
+          const tid = String(t.threadID || '');
+          if (tid && !groupMap.has(tid)) {
+            const label = t.isGroup ? 'Group' : 'IB';
+            const rawName = t.name || t.threadName || `${label} ${tid}`;
+            groupMap.set(tid, {
+              threadID: tid,
+              name: `[${label}] ${rawName}`,
+              type: label,
               participantCount: Array.isArray(t.participantIDs) ? t.participantIDs.length : 0,
               fetchedBy: uid
             });
@@ -508,10 +512,10 @@ app.get('/api/threads', async (req, res) => {
     res.json({
       success: true,
       groups,
-      message: groups.length ? `${groups.length} groups load ho gaye!` : 'Koi group chat nahi mila.'
+      message: groups.length ? `${groups.length} Groups/IBs load ho gaye!` : 'Koi group ya IB chat nahi mila.'
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Groups fetch error: ' + err.message });
+    res.status(500).json({ success: false, message: 'Threads fetch error: ' + err.message });
   }
 });
 
