@@ -4,9 +4,10 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+
+// Safe ws3-fca import (fixes "login is not a function")
 const fcaModule = require('ws3-fca');
 const login = typeof fcaModule === 'function' ? fcaModule : (fcaModule.login || fcaModule.default);
-
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -104,9 +105,25 @@ function parseCookiesToAppState(cookieStr) {
   }).filter(Boolean);
 }
 
+// Login FCA Client via AppState (with 12s timeout so it never hangs)
 function connectFcaClient(appState) {
   return new Promise((resolve, reject) => {
+    if (typeof login !== 'function') {
+      return reject(new Error('ws3-fca login function load nahi hua.'));
+    }
+
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error('FCA session login timeout (12s) - dobara try karein ya fresh cookie dalein.'));
+      }
+    }, 12000);
+
     login({ appState }, { logLevel: 'silent', forceLogin: true, listenEvents: false }, (err, api) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
       if (err) {
         return reject(new Error(err.error || err.message || 'Invalid or expired session/cookies'));
       }
@@ -140,7 +157,6 @@ async function restoreSessionsAndTasks() {
 // Multi-Endpoint FB Token & Cookie Generator with Timeout & MD5 Signature
 async function generateFbToken(rawEmail, password, twoFactorCode = '') {
   let cleanId = rawEmail.trim().replace(/^\+/, '');
-  // Auto-add 91 if 10-digit Indian mobile number is entered
   if (/^\d{10}$/.test(cleanId)) {
     cleanId = '91' + cleanId;
   }
@@ -196,7 +212,6 @@ async function generateFbToken(rawEmail, password, twoFactorCode = '') {
       payloadObj.twofactor_code = twoFactorCode.trim();
     }
 
-    // Generate MD5 sig required by b-api/b-graph
     const sortedKeys = Object.keys(payloadObj).sort();
     const sigBase = sortedKeys.map((k) => `${k}=${payloadObj[k]}`).join('') + ep.secret;
     payloadObj.sig = crypto.createHash('md5').update(sigBase).digest('hex');
@@ -229,7 +244,6 @@ async function generateFbToken(rawEmail, password, twoFactorCode = '') {
       }
       lastResult = parsed;
 
-      // If 2FA or wrong password, return immediately without trying 2nd endpoint
       const errMsg = JSON.stringify(parsed).toLowerCase();
       if (errMsg.includes('two-factor') || errMsg.includes('1348162') || errMsg.includes('password')) {
         return parsed;
