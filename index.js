@@ -13,6 +13,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || '';
 
+// Admin Approval & WhatsApp Alert Config
+const ADMIN_PASS = process.env.ADMIN_PASS || 'ashu2026';
+const ADMIN_WHATSAPP = process.env.ADMIN_WHATSAPP || '918115580144';
+const WA_SERVER_URL = 'https://ashu-whatsapp-panel.onrender.com/api/send-admin-alert';
+const WA_SECRET_KEY = 'ASHU_SECRET_2026';
+
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -35,6 +41,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
+// --- DATABASE SCHEMAS ---
 const AccountSchema = new mongoose.Schema({
   uid: { type: String, unique: true, required: true },
   name: { type: String, default: 'Facebook User' },
@@ -60,8 +67,17 @@ const TaskSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+const UserSchema = new mongoose.Schema({
+  username: { type: String, unique: true, required: true },
+  phone: { type: String, default: '' },
+  password: { type: String, required: true },
+  approved: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now }
+});
+
 const Account = mongoose.model('Account', AccountSchema);
 const Task = mongoose.model('Task', TaskSchema);
+const PanelUser = mongoose.model('PanelUser', UserSchema);
 
 const activeClients = new Map();
 const runningLoops = new Map();
@@ -105,7 +121,7 @@ function parseCookiesToAppState(cookieStr) {
   }).filter(Boolean);
 }
 
-// Login FCA Client via AppState (with 12s timeout so it never hangs)
+// Login FCA Client via AppState (with 12s timeout)
 function connectFcaClient(appState) {
   return new Promise((resolve, reject) => {
     if (typeof login !== 'function') {
@@ -154,7 +170,7 @@ async function restoreSessionsAndTasks() {
   }
 }
 
-// Multi-Endpoint FB Token & Cookie Generator with Timeout & MD5 Signature
+// Multi-Endpoint FB Token & Cookie Generator
 async function generateFbToken(rawEmail, password, twoFactorCode = '') {
   let cleanId = rawEmail.trim().replace(/^\+/, '');
   if (/^\d{10}$/.test(cleanId)) {
@@ -365,12 +381,83 @@ function startTaskLoop(taskDoc) {
   runningLoops.set(taskDoc.taskId, timer);
 }
 
-// --- API ROUTES ---
-
+// --- HEALTH CHECK ---
 app.get('/ping', (req, res) => {
   res.status(200).send('OK - ASHU FB Multi-Session Panel Alive');
 });
 
+// --- ADMIN APPROVAL & WHATSAPP ALERT ROUTES ---
+app.post('/api/auth/request-access', async (req, res) => {
+  try {
+    const { username, phone, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ success: false, message: 'Username aur Password dono dalein.' });
+    }
+
+    const cleanUser = username.trim().toLowerCase();
+    const existing = await PanelUser.findOne({ username: cleanUser });
+    if (existing) {
+      if (existing.approved) {
+        return res.json({ success: true, approved: true, message: 'Already approved! Login karein.' });
+      }
+      return res.json({ success: true, approved: false, message: 'Aapki request pehle se pending hai. Admin approval ka wait karein.' });
+    }
+
+    const user = await PanelUser.create({
+      username: cleanUser,
+      phone: (phone || '').trim(),
+      password,
+      approved: false
+    });
+
+    const approveLink = `https://ashu-fb-token.onrender.com/api/admin/quick-approve?user=${encodeURIComponent(user.username)}&key=${ADMIN_PASS}`;
+    const alertMsg = `🔔 *NEW PANEL ACCESS REQUEST*\n\n👤 Username: ${user.username}\n📱 Phone: ${user.phone || 'N/A'}\n\n✅ *1-Click Approve Link:*\n${approveLink}`;
+
+    fetch(WA_SERVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secretKey: WA_SECRET_KEY,
+        adminNumber: ADMIN_WHATSAPP,
+        message: alertMsg
+      })
+    }).catch((e) => console.error('WA alert failed:', e.message));
+
+    res.json({ success: true, approved: false, message: 'Request Admin (ASHU) ke WhatsApp par bhej di gayi hai!' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  const { username, password } = req.body;
+  const user = await PanelUser.findOne({ username: (username || '').trim().toLowerCase(), password });
+  if (!user) return res.status(401).json({ success: false, message: 'Galat Username ya Password.' });
+  if (!user.approved) return res.status(403).json({ success: false, message: 'Pending! Admin (ASHU) se approve karwayein.' });
+  res.json({ success: true, user: { username: user.username, approved: true } });
+});
+
+app.get('/api/admin/quick-approve', async (req, res) => {
+  const { user, key } = req.query;
+  if (key !== ADMIN_PASS) return res.status(403).send('<h2>❌ Galat Admin Key</h2>');
+  const updated = await PanelUser.findOneAndUpdate({ username: user }, { approved: true }, { new: true });
+  if (!updated) return res.status(404).send('<h2>User nahi mila</h2>');
+  res.send(`<h2>✅ ${updated.username} ko ASHU FB Panel ka access mil gaya!</h2>`);
+});
+
+app.get('/api/admin/users', async (req, res) => {
+  if (req.query.key !== ADMIN_PASS) return res.status(403).json({ success: false, message: 'Invalid Admin Pass' });
+  const users = await PanelUser.find({}, '-password').sort({ createdAt: -1 });
+  res.json({ success: true, users });
+});
+
+app.delete('/api/admin/users/:username', async (req, res) => {
+  if (req.query.key !== ADMIN_PASS) return res.status(403).json({ success: false, message: 'Invalid Admin Pass' });
+  await PanelUser.deleteOne({ username: req.params.username });
+  res.json({ success: true });
+});
+
+// --- PANEL STATUS & THREADS ---
 app.get('/api/status', async (req, res) => {
   const accounts = mongoConnected ? await Account.find({}, '-appState') : [];
   const tasks = mongoConnected ? await Task.find({}).sort({ createdAt: -1 }) : [];
