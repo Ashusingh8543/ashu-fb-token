@@ -178,19 +178,20 @@ async function generateFbToken(rawEmail, password, twoFactorCode = '') {
   }
 
   const endpoints = [
-    {
-      url: 'https://b-graph.facebook.com/auth/login',
-      apiKey: '882a8490361da98702bf97a021ddc14d',
-      secret: '62f8ce9f74b12f84c123cc23437a4a32',
-      token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
-    },
-    {
-      url: 'https://b-api.facebook.com/method/auth.login',
-      apiKey: '3e7c78e35a76a9299309885393b02d97',
-      secret: 'c1e620fa708a1d5696fb991c1bde5662',
-      token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
-    }
-  ];
+  {
+    url: 'https://b-graph.facebook.com/auth/login',
+    apiKey: '882a8490361da98702bf97a021ddc14d',
+    secret: '62f8ce9f74b12f84c123cc23437a4a32',
+    token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
+  },
+  {
+    url: 'https://api.facebook.com/method/auth.login',
+    apiKey: '882a8490361da98702bf97a021ddc14d',
+    secret: '62f8ce9f74b12f84c123cc23437a4a32',
+    token: '350685531728|62f8ce9f74b12f84c123cc23437a4a32'
+  }
+];
+
 
   let lastResult = { error: { message: 'Facebook login server se response nahi mila.' } };
 
