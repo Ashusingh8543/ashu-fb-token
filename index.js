@@ -4,7 +4,9 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { login } = require('ws3-fca');
+const fcaModule = require('ws3-fca');
+const login = typeof fcaModule === 'function' ? fcaModule : (fcaModule.login || fcaModule.default);
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
