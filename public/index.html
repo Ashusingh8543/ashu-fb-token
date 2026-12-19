@@ -75,6 +75,9 @@
         <input id="threadIdInput" placeholder="Group ID ya Inbox UID" />
         <label>Messages (Har line ek alag message)</label>
         <textarea id="msgLines" placeholder="Hello&#10;Kaise ho"></textarea>
+        <label>Ya .txt File Upload Karein (Optional)</label>
+<input type="file" accept=".txt" onchange="loadTxt(this)" />
+
         <label>Delay (Seconds)</label>
         <input id="msgDelay" type="number" value="5" min="1" />
         <button onclick="startMsgLoop()">Start Message Loop</button>
@@ -266,6 +269,17 @@
 
     setInterval(refreshStatus, 5000);
     refreshStatus();
+    function loadTxt(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const box = document.getElementById('msgLines');
+    if (box) box.value = e.target.result.trim();
+  };
+  reader.readAsText(file);
+}
+
   </script>
 </body>
 </html>
