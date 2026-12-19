@@ -3,523 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASHU SINGH – FB Multi-Session Panel</title>
+  <title>ASHU FB PANEL</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #090d16; color: #f1f5f9; padding-bottom: 40px; }
-    .topbar {
-      background: #111827;
-      border-bottom: 1px solid #1f2937;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand { font-size: 16px; font-weight: 800; color: #38bdf8; }
-    .badge { font-size: 11px; padding: 4px 8px; border-radius: 999px; background: #1e293b; color: #34d399; font-weight: 600; }
-    .badge.warn { color: #fbbf24; }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: #111827;
-      border-bottom: 1px solid #1f2937;
-      position: sticky;
-      top: 52px;
-      z-index: 19;
-    }
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      padding: 12px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: #0f172a; }
-    .container { max-width: 680px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    h3 { font-size: 15px; margin-bottom: 10px; color: #e2e8f0; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 4px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 13px;
-    }
-    textarea { min-height: 80px; resize: vertical; }
-    button.btn {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      margin-top: 12px;
-      cursor: pointer;
-    }
-    button.btn.green { background: #059669; }
-    button.btn.red { background: #dc2626; }
-    button.btn.gray { background: #334155; }
-    button.btn.sm { padding: 6px 10px; font-size: 11px; width: auto; margin-top: 0; }
-    .hidden { display: none !important; }
-    .msg-box { padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 10px; background: #1e293b; color: #e2e8f0; word-break: break-word; }
-    .msg-box.ok { background: #064e3b; color: #a7f3d0; }
-    .msg-box.err { background: #7f1d1d; color: #fecaca; }
-    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; background: #0f172a; border: 1px solid #1f2937; border-radius: 8px; margin-top: 8px; font-size: 12px; }
-    .auth-wrap { max-width: 400px; margin: 40px auto; padding: 0 14px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-    .auth-tabs button { padding: 9px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; font-weight: 700; cursor: pointer; }
-    .auth-tabs button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .row-actions { display: flex; gap: 6px; align-items: center; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+    .header h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+    .badge { background: #f59e0b; color: #000; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge.online { background: #22c55e; color: #fff; }
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; }
+    .tab { flex: 1; padding: 12px 6px; text-align: center; cursor: pointer; font-size: 13px; color: #94a3b8; border-bottom: 2px solid transparent; }
+    .tab.active { color: #38bdf8; border-bottom-color: #38bdf8; font-weight: 600; }
+    .container { padding: 16px; max-width: 600px; margin: auto; }
+    .card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #334155; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 6px; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { width: 100%; padding: 12px; margin-top: 12px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+    button.danger { background: #dc2626; padding: 6px 10px; width: auto; margin: 0; font-size: 12px; }
+    .hidden { display: none; }
+    .msg { margin-top: 10px; font-size: 13px; color: #38bdf8; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 13px; gap: 8px; }
+    .err { color: #f87171; font-size: 11px; display: block; }
   </style>
 </head>
 <body>
-
-  <!-- AUTH / LOGIN SCREEN -->
-  <div id="authScreen" class="auth-wrap">
-    <div class="card">
-      <h2 style="text-align:center;color:#38bdf8;margin-bottom:6px;">ASHU FB PANEL</h2>
-      <p style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:14px;">Admin Approval Required to Access Panel</p>
-
-      <div class="auth-tabs">
-        <button id="btnModeLogin" class="active" onclick="switchAuthMode('login')">User Login</button>
-        <button id="btnModeReq" onclick="switchAuthMode('req')">Request Access</button>
-      </div>
-
-      <div id="loginBox">
-        <label>Username</label>
-        <input id="loginUser" placeholder="Apna username dalein" />
-        <label>Password</label>
-        <input id="loginPass" type="password" placeholder="Apna password dalein" />
-        <button class="btn" onclick="doLogin()">Login to Panel</button>
-      </div>
-
-      <div id="reqBox" class="hidden">
-        <label>Username</label>
-        <input id="reqUser" placeholder="Naya username banayein" />
-        <label>WhatsApp / Phone (Optional)</label>
-        <input id="reqPhone" placeholder="91XXXXXXXXXX" />
-        <label>Password</label>
-        <input id="reqPass" type="password" placeholder="Password set karein" />
-        <button class="btn green" onclick="doRequestAccess()">Request Access</button>
-      </div>
-
-      <div id="authMsg" class="msg-box hidden"></div>
-
-      <div style="text-align:center;margin-top:16px;">
-        <button class="btn gray sm" onclick="toggleAdminModal()">Admin Dashboard</button>
-      </div>
-    </div>
-
-    <!-- ADMIN MODAL (ON LOGIN SCREEN) -->
-    <div id="adminCard" class="card hidden">
-      <h3>Admin Approval Panel</h3>
-      <label>Admin Password</label>
-      <input id="adminKeyInput" type="password" placeholder="Admin key dalein (ashu2026)" />
-      <button class="btn" onclick="loadAdminUsers()">Load Users</button>
-      <div id="adminUsersList" style="margin-top:10px;"></div>
-    </div>
+  <div class="header">
+    <h1>ASHU FB PANEL</h1>
+    <span id="onlineBadge" class="badge">0 Online</span>
   </div>
 
-  <!-- MAIN PANEL -->
-  <div id="mainApp" class="hidden">
-    <div class="topbar">
-      <div class="brand">ASHU FB PANEL</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <span id="onlineBadge" class="badge warn">0 Online</span>
-        <button class="btn gray sm" onclick="logoutPanel()">Logout</button>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('login', this)">Token/Login</div>
+    <div class="tab" onclick="showTab('groups', this)">IB/Group</div>
+    <div class="tab" onclick="showTab('name', this)">Name/DP</div>
+  </div>
+
+  <div class="container">
+    <!-- LOGIN TAB -->
+    <div id="tab-login">
+      <div class="card">
+        <h3>1. Cookies / AppState Login (Recommended)</h3>
+        <label>Paste AppState JSON</label>
+        <textarea id="cookieInput" placeholder='[{"key":"c_user","value":"..."}, ...]'></textarea>
+        <button onclick="loginCookies()">Connect via Cookies</button>
+        <div id="cookieMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Phone / Email / Password Login</h3>
+        <label>Phone / Email / UID</label>
+        <input id="emailInput" placeholder="10-digit number ya email" />
+        <label>Password</label>
+        <input id="passInput" type="password" placeholder="Facebook password" />
+        <button class="secondary" onclick="loginCreds()">Generate Token & Connect</button>
+        <div id="credMsg" class="msg"></div>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('tabToken', this)">Token/Login</button>
-      <button class="tab-btn" onclick="openTab('tabIds', this)">IDs (<span id="idCount">0</span>)</button>
-      <button class="tab-btn" onclick="openTab('tabMsg', this)">IB/Group</button>
-      <button class="tab-btn" onclick="openTab('tabName', this)">Name/DP</button>
+    <!-- IB / GROUP TAB -->
+    <div id="tab-groups" class="hidden">
+      <div class="card">
+        <h3>IB / Group Message Task</h3>
+        <button class="secondary" onclick="loadThreads()">Load All Groups (1-Click)</button>
+        <label>Select Group / Inbox</label>
+        <select id="threadSelect" onchange="syncThreadId(this.value)">
+          <option value="">-- Group Select Karein --</option>
+        </select>
+        <label>Thread / Group ID</label>
+        <input id="threadIdInput" placeholder="Group ID ya Inbox UID" />
+        <label>Messages (Har line ek alag message)</label>
+        <textarea id="msgLines" placeholder="Hello&#10;Kaise ho"></textarea>
+        <label>Delay (Seconds)</label>
+        <input id="msgDelay" type="number" value="5" min="1" />
+        <button onclick="startMsgLoop()">Start Message Loop</button>
+        <div id="msgTaskOut" class="msg"></div>
+      </div>
     </div>
 
-    <div class="container">
-      <!-- TAB 1: TOKEN/LOGIN -->
-      <div id="tabToken" class="tab-pane">
-        <div class="card">
-          <h3>Generate FB Token & Session Cookies</h3>
-          <label>Phone / Email / UID</label>
-          <input id="fbEmail" placeholder="10-digit number ya email" />
-          <label>Password</label>
-          <input id="fbPass" type="password" placeholder="Facebook password" />
-          <label>2FA OTP (Agar on ho to)</label>
-          <input id="fb2fa" placeholder="6-digit code (optional)" />
-          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:#e2e8f0;">
-            <input id="saveToPanel" type="checkbox" style="width:auto;" checked />
-            Auto-connect to Panel Multi-Session
-          </label>
-          <button class="btn" onclick="generateToken()">Generate Token & Connect</button>
-          <div id="tokenStatus" class="msg-box hidden"></div>
-          <div id="tokenResult" class="hidden">
-            <label>Access Token</label>
-            <textarea id="outToken" readonly></textarea>
-            <label>Session Cookies</label>
-            <textarea id="outCookies" readonly></textarea>
-            <button class="btn green" onclick="copyText('outCookies')">Copy Cookies</button>
-          </div>
-        </div>
+    <!-- NAME / DP TAB -->
+    <div id="tab-name" class="hidden">
+      <div class="card">
+        <h3>Group Name Change Loop</h3>
+        <label>Group ID</label>
+        <input id="nameThreadId" placeholder="Group ID" />
+        <label>Names (Har line ek naya name)</label>
+        <textarea id="nameLines" placeholder="Group Name 1&#10;Group Name 2"></textarea>
+        <label>Delay (Seconds)</label>
+        <input id="nameDelay" type="number" value="5" min="2" />
+        <button onclick="startNameLoop()">Start Name Loop</button>
+        <div id="nameTaskOut" class="msg"></div>
       </div>
 
-      <!-- TAB 2: IDS -->
-      <div id="tabIds" class="tab-pane hidden">
-        <div class="card">
-          <h3>Add Account via Cookies / AppState JSON</h3>
-          <textarea id="cookieInput" placeholder="c_user=...; xs=... ya AppState JSON paste karein"></textarea>
-          <button class="btn green" onclick="addCookieAccount()">Add Account to Panel</button>
-          <div id="cookieMsg" class="msg-box hidden"></div>
-        </div>
-        <div class="card">
-          <h3>Saved Accounts</h3>
-          <div id="accountsList"></div>
-        </div>
+      <div class="card">
+        <h3>Group DP Change Loop</h3>
+        <label>Group ID</label>
+        <input id="dpThreadId" placeholder="Group ID" />
+        <label>Select DP Image</label>
+        <input id="dpFile" type="file" accept="image/*" />
+        <label>Delay (Seconds)</label>
+        <input id="dpDelay" type="number" value="15" min="5" />
+        <button onclick="startDpLoop()">Start DP Loop</button>
+        <div id="dpTaskOut" class="msg"></div>
       </div>
+    </div>
 
-      <!-- TAB 3: IB/GROUP MESSAGE -->
-      <div id="tabMsg" class="tab-pane hidden">
-        <div class="card">
-          <h3>IB / Group Message Task</h3>
-          <button class="btn gray" onclick="loadGroups('msgGroupSelect')">Load All Groups (1-Click)</button>
-          <label>Select Group</label>
-          <select id="msgGroupSelect" onchange="document.getElementById('msgThreadId').value = this.value">
-            <option value="">-- Group Select Karein --</option>
-          </select>
-          <label>Thread / Group ID</label>
-          <input id="msgThreadId" placeholder="Group ID ya Inbox UID" />
-          <label>Messages (Har line ek alag message)</label>
-          <textarea id="msgTexts" placeholder="Hello\nKaise ho"></textarea>
-         <input type="file" id="msgFileInput" accept=".txt" style="margin-bottom:8px;" />
-
-          <label>Delay (Seconds)</label>
-          <input id="msgDelay" type="number" value="5" min="2" />
-          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:#e2e8f0;">
-            <input id="mentionAll" type="checkbox" style="width:auto;" />
-            Mention All Members (max 15)
-          </label>
-          <button class="btn" onclick="startMsgTask()">Start Message Loop</button>
-          <div id="msgTaskStatus" class="msg-box hidden"></div>
-        </div>
-        <div class="card">
-          <h3>Running / Saved Tasks</h3>
-          <div id="tasksList"></div>
-        </div>
-      </div>
-
-      <!-- TAB 4: NAME / DP -->
-      <div id="tabName" class="tab-pane hidden">
-        <div class="card">
-          <h3>Group Name Changer</h3>
-          <button class="btn gray" onclick="loadGroups('nameGroupSelect')">Load All Groups (1-Click)</button>
-          <label>Select Group</label>
-          <select id="nameGroupSelect" onchange="document.getElementById('nameThreadId').value = this.value">
-            <option value="">-- Group Select Karein --</option>
-          </select>
-          <label>Group Thread ID</label>
-          <input id="nameThreadId" placeholder="Group ID" />
-          <label>Group Names (Har line ek naam)</label>
-          <textarea id="groupNamesInput" placeholder="ASHU OP\nKING GROUP"></textarea>
-          <label>Delay (Seconds)</label>
-          <input id="nameDelay" type="number" value="6" min="3" />
-          <button class="btn" onclick="startNameTask()">Start Name Loop</button>
-          <div id="nameStatus" class="msg-box hidden"></div>
-        </div>
-
-        <div class="card">
-          <h3>Group DP Changer</h3>
-          <label>Group Thread ID</label>
-          <input id="dpThreadId" placeholder="Group ID" />
-          <label>Select Photos (Multiple allowed)</label>
-          <input id="dpFiles" type="file" multiple accept="image/*" />
-          <label>Delay (Seconds)</label>
-          <input id="dpDelay" type="number" value="6" min="3" />
-          <button class="btn green" onclick="startDpTask()">Start DP Loop</button>
-          <div id="dpStatus" class="msg-box hidden"></div>
-        </div>
-      </div>
+    <!-- RUNNING TASKS -->
+    <div class="card">
+      <h3>Running / Auto-Saved Tasks</h3>
+      <div id="taskList">Koi task nahi chal raha.</div>
     </div>
   </div>
 
   <script>
-    let allAccounts = [];
-
-    function showMsg(id, text, type = '') {
-      const el = document.getElementById(id);
-      el.className = 'msg-box ' + type;
-      el.textContent = text;
-      el.classList.remove('hidden');
-    }
-
-    function switchAuthMode(mode) {
-      document.getElementById('loginBox').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('reqBox').classList.toggle('hidden', mode !== 'req');
-      document.getElementById('btnModeLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('btnModeReq').classList.toggle('active', mode === 'req');
-    }
-
-    function toggleAdminModal() {
-      document.getElementById('adminCard').classList.toggle('hidden');
-    }
-
-    async function doLogin() {
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
+    function showTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['login', 'groups', 'name'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== name);
       });
-      const data = await res.json();
-      if (data.success) {
-        localStorage.setItem('ashu_panel_user', data.user.username);
-        enterPanel();
-      } else {
-        showMsg('authMsg', data.message || 'Login failed', 'err');
-      }
     }
 
-    async function doRequestAccess() {
-      const username = document.getElementById('reqUser').value.trim();
-      const phone = document.getElementById('reqPhone').value.trim();
-      const password = document.getElementById('reqPass').value;
-      const res = await fetch('/api/auth/request-access', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, phone, password })
-      });
-      const data = await res.json();
-      showMsg('authMsg', data.message || 'Done', data.success ? 'ok' : 'err');
-    }
-
-    async function loadAdminUsers() {
-      const key = document.getElementById('adminKeyInput').value.trim();
-      const res = await fetch('/api/admin/users?key=' + encodeURIComponent(key));
-      const data = await res.json();
-      const box = document.getElementById('adminUsersList');
-      if (!data.success) {
-        box.innerHTML = '<div class="msg-box err">' + (data.message || 'Invalid Key') + '</div>';
-        return;
-      }
-      if (!data.users.length) {
-        box.innerHTML = '<div class="msg-box">Abhi koi user request nahi hai.</div>';
-        return;
-      }
-      box.innerHTML = data.users.map(u => `
-        <div class="item-row">
-          <div>
-            <strong>${u.username}</strong> (${u.phone || 'No Phone'})<br/>
-            <span style="color:${u.approved ? '#34d399' : '#fbbf24'}">${u.approved ? 'Approved' : 'Pending'}</span>
-          </div>
-          <div class="row-actions">
-            ${!u.approved ? `<button class="btn green sm" onclick="approveUser('${u.username}')">Approve</button>` : ''}
-            <button class="btn red sm" onclick="deleteUser('${u.username}')">Delete</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function approveUser(username) {
-      const key = document.getElementById('adminKeyInput').value.trim();
-      await fetch(`/api/admin/quick-approve?user=${encodeURIComponent(username)}&key=${encodeURIComponent(key)}`);
-      loadAdminUsers();
-    }
-
-    async function deleteUser(username) {
-      const key = document.getElementById('adminKeyInput').value.trim();
-      await fetch(`/api/admin/users/${encodeURIComponent(username)}?key=${encodeURIComponent(key)}`, { method: 'DELETE' });
-      loadAdminUsers();
-    }
-
-    function enterPanel() {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      refreshStatus();
-    }
-
-    function logoutPanel() {
-      localStorage.removeItem('ashu_panel_user');
-      location.reload();
-    }
-
-    function openTab(tabId, btn) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.remove('hidden');
-      btn.classList.add('active');
+    function syncThreadId(val) {
+      document.getElementById('threadIdInput').value = val;
+      document.getElementById('nameThreadId').value = val;
+      document.getElementById('dpThreadId').value = val;
     }
 
     async function refreshStatus() {
       try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-        allAccounts = data.accounts || [];
-        document.getElementById('onlineBadge').textContent = (data.onlineCount || 0) + ' Online';
-        document.getElementById('onlineBadge').className = 'badge' + (data.onlineCount > 0 ? '' : ' warn');
-        document.getElementById('idCount').textContent = allAccounts.length;
-
-        document.getElementById('accountsList').innerHTML = allAccounts.length
-          ? allAccounts.map(a => `
-            <div class="item-row">
-              <div><strong>${a.name}</strong><br/>UID: ${a.uid} • ${a.status}</div>
-              <button class="btn red sm" onclick="removeAccount('${a.uid}')">Remove</button>
-            </div>`).join('')
-          : '<div class="msg-box">Koi account add nahi hai.</div>';
-
-        const tasks = data.tasks || [];
-        document.getElementById('tasksList').innerHTML = tasks.length
-          ? tasks.map(t => `
-            <div class="item-row">
-              <div><strong>${t.type}</strong> (${t.threadId})<br/>${t.lastStatus} • Sent: ${t.sentCount}</div>
-              <div class="row-actions">
-                ${t.active ? `<button class="btn gray sm" onclick="stopTask('${t.taskId}')">Stop</button>` : ''}
-                <button class="btn red sm" onclick="delTask('${t.taskId}')">Del</button>
-              </div>
-            </div>`).join('')
-          : '<div class="msg-box">Koi task nahi chal raha.</div>';
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        const badge = document.getElementById('onlineBadge');
+        badge.textContent = d.onlineCount + ' Online';
+        badge.classList.toggle('online', d.onlineCount > 0);
+        const list = document.getElementById('taskList');
+        if (!d.tasks.length) {
+          list.innerHTML = 'Koi task nahi chal raha.';
+        } else {
+          list.innerHTML = d.tasks.map(t =>
+            `<div class="task-item">
+               <div>
+                 <b>${t.type}</b> → ${t.threadID} (${t.count || 0} done)
+                 ${t.lastError ? `<span class="err">${t.lastError}</span>` : ''}
+               </div>
+               <button class="danger" onclick="stopTask('${t.id}')">Stop</button>
+             </div>`
+          ).join('');
+        }
       } catch (_) {}
     }
 
-    async function generateToken() {
-      showMsg('tokenStatus', 'Processing...', '');
-      const email = document.getElementById('fbEmail').value.trim();
-      const password = document.getElementById('fbPass').value;
-      const twoFactorCode = document.getElementById('fb2fa').value.trim();
-      const saveToPanel = document.getElementById('saveToPanel').checked;
-      const res = await fetch('/api/get-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, twoFactorCode, saveToPanel })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showMsg('tokenStatus', data.panelWarning || 'Token & Cookies Generated!', data.panelWarning ? 'err' : 'ok');
-        document.getElementById('outToken').value = data.access_token || '';
-        document.getElementById('outCookies').value = data.cookies || '';
-        document.getElementById('tokenResult').classList.remove('hidden');
+    async function loginCookies() {
+      const msg = document.getElementById('cookieMsg');
+      msg.textContent = 'Connecting...';
+      try {
+        const r = await fetch('/api/login-cookies', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appState: document.getElementById('cookieInput').value.trim() })
+        });
+        const d = await r.json();
+        msg.textContent = d.ok ? '✅ ' + d.message : '❌ ' + d.error;
         refreshStatus();
-      } else {
-        showMsg('tokenStatus', data.message || 'Failed', 'err');
+      } catch (e) {
+        msg.textContent = '❌ Network error';
       }
     }
 
-    function copyText(id) {
-      const el = document.getElementById(id);
-      el.select();
-      navigator.clipboard.writeText(el.value);
-      alert('Copied!');
-    }
-
-    async function addCookieAccount() {
-      showMsg('cookieMsg', 'Connecting...', '');
-      const cookieData = document.getElementById('cookieInput').value.trim();
-      const res = await fetch('/api/accounts/add-cookie', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cookieData })
-      });
-      const data = await res.json();
-      showMsg('cookieMsg', data.message || 'Done', data.success ? 'ok' : 'err');
-      refreshStatus();
-    }
-
-    async function removeAccount(uid) {
-      await fetch('/api/accounts/' + encodeURIComponent(uid), { method: 'DELETE' });
-      refreshStatus();
-    }
-
-    async function loadGroups(selectId) {
-      const res = await fetch('/api/threads');
-      const data = await res.json();
-      const sel = document.getElementById(selectId);
-      if (!data.success) {
-        alert(data.message || 'Groups load nahi hue');
-        return;
+    async function loginCreds() {
+      const msg = document.getElementById('credMsg');
+      msg.textContent = 'Processing... (Max 25 sec)';
+      try {
+        const r = await fetch('/api/login-credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('emailInput').value.trim(),
+            password: document.getElementById('passInput').value
+          })
+        });
+        const d = await r.json();
+        msg.textContent = d.ok ? '✅ ' + d.message : '❌ ' + d.error;
+        refreshStatus();
+      } catch (e) {
+        msg.textContent = '❌ Request fail';
       }
-      sel.innerHTML = '<option value="">-- Group Select Karein --</option>' +
-        data.groups.map(g => `<option value="${g.threadID}">${g.name} (${g.participantCount})</option>`).join('');
-      alert(data.message);
     }
 
-    function getUids() {
-      return allAccounts.map(a => a.uid);
+    async function loadThreads() {
+      const sel = document.getElementById('threadSelect');
+      sel.innerHTML = '<option value="">Loading...</option>';
+      try {
+        const r = await fetch('/api/threads');
+        const d = await r.json();
+        if (!d.ok) {
+          sel.innerHTML = '<option value="">' + d.error + '</option>';
+          return;
+        }
+        sel.innerHTML = '<option value="">-- Group Select Karein --</option>' +
+          d.threads.map(t => `<option value="${t.threadID}">${t.isGroup ? '👥' : '💬'} ${t.name}</option>`).join('');
+      } catch (e) {
+        sel.innerHTML = '<option value="">Load error</option>';
+      }
     }
 
-    async function startMsgTask() {
-      const accountUids = getUids();
-      const res = await fetch('/api/tasks/start', {
+    async function startMsgLoop() {
+      const out = document.getElementById('msgTaskOut');
+      const r = await fetch('/api/start-message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'message',
-          threadId: document.getElementById('msgThreadId').value.trim(),
-          accountUids,
-          messagesText: document.getElementById('msgTexts').value,
-          mentionAll: document.getElementById('mentionAll').checked,
+          threadID: document.getElementById('threadIdInput').value.trim(),
+          messages: document.getElementById('msgLines').value,
           delaySec: document.getElementById('msgDelay').value
         })
       });
-      const data = await res.json();
-      showMsg('msgTaskStatus', data.success ? 'Message loop started!' : data.message, data.success ? 'ok' : 'err');
+      const d = await r.json();
+      out.textContent = d.ok ? '✅ Message Loop Started!' : '❌ ' + d.error;
       refreshStatus();
     }
 
-    async function startNameTask() {
-      const accountUids = getUids();
-      const res = await fetch('/api/tasks/start', {
+    async function startNameLoop() {
+      const out = document.getElementById('nameTaskOut');
+      const r = await fetch('/api/start-name', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'group_name',
-          threadId: document.getElementById('nameThreadId').value.trim(),
-          accountUids,
-          namesText: document.getElementById('groupNamesInput').value,
+          threadID: document.getElementById('nameThreadId').value.trim(),
+          names: document.getElementById('nameLines').value,
           delaySec: document.getElementById('nameDelay').value
         })
       });
-      const data = await res.json();
-      showMsg('nameStatus', data.success ? 'Group name loop started!' : data.message, data.success ? 'ok' : 'err');
+      const d = await r.json();
+      out.textContent = d.ok ? '✅ Name Loop Started!' : '❌ ' + d.error;
       refreshStatus();
     }
 
-    async function startDpTask() {
-      const files = document.getElementById('dpFiles').files;
+    async function startDpLoop() {
+      const out = document.getElementById('dpTaskOut');
+      const file = document.getElementById('dpFile').files[0];
+      if (!file) { out.textContent = '❌ Pehle image select karein.'; return; }
       const fd = new FormData();
-      fd.append('threadId', document.getElementById('dpThreadId').value.trim());
-      fd.append('accountUids', JSON.stringify(getUids()));
+      fd.append('threadID', document.getElementById('dpThreadId').value.trim());
       fd.append('delaySec', document.getElementById('dpDelay').value);
-      for (const f of files) fd.append('dpPhotos', f);
-      const res = await fetch('/api/tasks/start-dp', { method: 'POST', body: fd });
-      const data = await res.json();
-      showMsg('dpStatus', data.success ? 'DP loop started!' : data.message, data.success ? 'ok' : 'err');
+      fd.append('dpImage', file);
+      const r = await fetch('/api/start-dp', { method: 'POST', body: fd });
+      const d = await r.json();
+      out.textContent = d.ok ? '✅ DP Loop Started!' : '❌ ' + d.error;
       refreshStatus();
     }
 
     async function stopTask(taskId) {
-      await fetch('/api/tasks/stop/' + encodeURIComponent(taskId), { method: 'POST' });
+      await fetch('/api/stop-task', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ taskId })
+      });
       refreshStatus();
     }
 
-    async function delTask(taskId) {
-      await fetch('/api/tasks/' + encodeURIComponent(taskId), { method: 'DELETE' });
-      refreshStatus();
-    }
-
-    if (localStorage.getItem('ashu_panel_user')) {
-      enterPanel();
-    }
+    setInterval(refreshStatus, 5000);
+    refreshStatus();
   </script>
 </body>
 </html>
