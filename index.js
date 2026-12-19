@@ -501,3 +501,21 @@ async function start() {
   );
 }
 start();
+// --- Auto-Save Refreshed Cookies to MongoDB (Every 6 Hours) ---
+setInterval(async () => {
+  if (mongoose.connection.readyState !== 1) return;
+  for (const [uid, account] of activeApis.entries()) {
+    try {
+      const freshState = account.api.getAppState();
+      if (Array.isArray(freshState) && freshState.length > 0) {
+        await Session.findOneAndUpdate(
+          { uid },
+          { appState: freshState, updatedAt: new Date() }
+        );
+        console.log(`🔄 [Auto-Refresh] Cookies updated in DB for UID: ${uid}`);
+      }
+    } catch (e) {
+      console.log(`⚠️ [Auto-Refresh] Skip ${uid}:`, e?.message || e);
+    }
+  }
+}, 6 * 60 * 60 * 1000);
