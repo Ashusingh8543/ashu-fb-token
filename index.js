@@ -71,7 +71,7 @@ function connectWithAppState(appState, saveToDb = true) {
             listenEvents: false,
             logLevel: 'silent',
             selfListen: false,
-            forceLogin: true
+            forceLogin: false
           });
           const uid = api.getCurrentUserID();
           let name = uid;
@@ -280,15 +280,15 @@ app.post('/api/login-credentials', (req, res) => {
       clearTimeout(timer);
       if (responded) return;
       responded = true;
-      if (err) {
-        return res.status(400).json({
-          ok: false,
-          error:
-            err?.error ||
-            err?.message ||
-            'Facebook ne login block kiya. Cookies / AppState use karein.'
-        });
+          if (err) {
+      const raw = String(err?.error || err?.message || err || '');
+      let cleanMsg = raw || 'Facebook ne login block kiya. Cookies / AppState use karein.';
+      if (raw.toLowerCase().includes('wrong') || raw.toLowerCase().includes('password')) {
+        cleanMsg = 'Facebook ne Render IP se password login reject kiya. Kripya Cookies / AppState se login karein.';
       }
+      return res.status(400).json({ ok: false, error: cleanMsg });
+    }
+
       try {
         const uid = api.getCurrentUserID();
         const appState = api.getAppState();
